@@ -1,6 +1,7 @@
 'use strict';
 
 const config = require('../config');
+const { generateErrorMsg } = require('../utils');
 
 const { model: Model } = require('hof');
 const { protocol, host, port } = config.saveService;
@@ -25,7 +26,7 @@ async function getApplicantId(username) {
     });
     return response.data[0]?.applicant_id || null;
   } catch (error) {
-    const errorMessage = `Error retrieving applicant ID: ${JSON.stringify(error)}`;
+    const errorMessage = `Error retrieving applicant ID: ${generateErrorMsg(error)}`;
     throw new Error(errorMessage);
   }
 }
@@ -55,7 +56,7 @@ async function updateApplication(applicationData) {
     }
     return response.data[0].id;
   } catch (error) {
-    const errorMessage = `Error on updating application: ${JSON.stringify(error)}`;
+    const errorMessage = `Error on updating application: ${generateErrorMsg(error)}`;
     throw new Error(errorMessage);
   }
 }

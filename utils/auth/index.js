@@ -185,7 +185,7 @@ const getFreshTokens = async refreshToken => {
   } catch (error) {
     const errorMessage = error.response?.data || error.message;
     req.log('error', `Failed to refresh tokens from Keycloak: ${JSON.stringify(errorMessage)}`);
-    return error;
+    return null;
   }
 };
 

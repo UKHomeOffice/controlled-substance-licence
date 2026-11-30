@@ -113,7 +113,7 @@ module.exports = class UploadModel extends Model {
       };
     } catch(err) {
       const errorMsg = `Error occurred: ${err.message},
-        Cause: ${err.response.status} ${err.response.statusText}, Data: ${JSON.stringify(err.response.data)}`;
+        Cause: ${err.response?.status} ${err.response?.statusText}, Data: ${JSON.stringify(err.response?.data)}`;
       logger.error(errorMsg);
       throw new Error(errorMsg);
     }
