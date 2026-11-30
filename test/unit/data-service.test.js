@@ -78,6 +78,8 @@ describe('getApplicantId', () => {
   });
 });
 
+let mockRequest = jest.fn();
+
 describe('updateApplication', () => {
   const applicationData = { applicationId: 7, caseId: 'case-123', statusId: 2 };
 
