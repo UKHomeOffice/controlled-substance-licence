@@ -3,6 +3,8 @@
 const { getApplicantId, updateApplication } = require('../../utils/data-service');
 const Model = require('hof/model');
 
+const mockRequest = jest.fn();
+
 jest.mock('hof/model');
 
 jest.mock('../../config.js', () => {
@@ -19,7 +21,7 @@ jest.mock('../../config.js', () => {
 
 describe('getApplicantId', () => {
   beforeAll(() => {
-    mockRequest = jest.fn().mockResolvedValue({ data: [{ applicant_id: 'applicant-123' }] });
+    mockRequest.mockResolvedValue({ data: [{ applicant_id: 'applicant-123' }] });
     Model.mockImplementation(() => {
       return {
         _request: mockRequest
@@ -77,8 +79,6 @@ describe('getApplicantId', () => {
     });
   });
 });
-
-let mockRequest = jest.fn();
 
 describe('updateApplication', () => {
   const applicationData = { applicationId: 7, caseId: 'case-123', statusId: 2 };
