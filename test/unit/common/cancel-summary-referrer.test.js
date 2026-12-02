@@ -44,5 +44,17 @@ describe('cancel-summary-referrer', () => {
       instance.getValues(req, res, next);
       expect(req.sessionModel.get('referred-by-summary')).toBe(undefined);
     });
+
+    test('Does not unset anything when \'referred-by-summary\' is not set', () => {
+      const unsetSpy = jest.spyOn(req.sessionModel, 'unset');
+      instance.getValues(req, res, next);
+      expect(unsetSpy).not.toHaveBeenCalled();
+    });
+
+    test('Passes the arguments to the parent and returns its result', () => {
+      Base.prototype.getValues.mockReturnValue('super-values');
+      expect(instance.getValues(req, res, next)).toBe('super-values');
+      expect(Base.prototype.getValues).toHaveBeenCalledWith(req, res, next);
+    });
   });
 });

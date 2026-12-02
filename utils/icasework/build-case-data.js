@@ -77,8 +77,8 @@ function buildCaseData(req, applicationForm = null, applicationFiles = [], authT
       documents[`Document${docNum}.Category`] = categoryLabel;
       documents[`Document${docNum}.URLLoadContent`] = true;
       documents[`Document${docNum}.InSummary`] = true;
+      docNum++;
     });
-    docNum++;
   });
 
   // Function to build additional witness data for controlled drugs applications

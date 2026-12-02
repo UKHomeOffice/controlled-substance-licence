@@ -67,7 +67,7 @@ module.exports = class UserCreator {
       };
     } catch(error) {
       const errorMsg = `Error retrieving auth token: ${error.message},
-        Cause: ${error.response.status} ${error.response.statusText}, Data: ${JSON.stringify(error.response.data)}`;
+        Cause: ${error.response?.status} ${error.response?.statusText}, Data: ${JSON.stringify(error.response?.data)}`;
       logger.error(errorMsg);
       throw error;
     }

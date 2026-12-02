@@ -1,27 +1,61 @@
 const {
   getLabel,
+  translateOption,
   joinNonEmptyLines,
   formatDate,
+  formatCaseDate,
+  sanitiseFilename,
+  parseOperations,
   findArrayItemByValue,
   isValidPhoneNumber,
   findSatisfiedForkCondition,
   generateErrorMsg,
+  clearExpiredApplictions,
+  getFieldValuesToFilter,
   resetAllSessions,
   getApplicationFiles
 } = require('../../utils');
+const config = require('../../config');
 const chemicals = require('../../apps/precursor-chemicals/data/chemicals.json');
 const tradingReasons = require('../../apps/controlled-drugs/data/trading-reasons.json');
-const reqres = require('hof').utils.reqres;
+const { utils: { reqres } } = require('hof');
+const logger = require('hof/lib/logger')();
+
+const mockModelRequest = jest.fn();
+
+jest.mock('hof/model', () => {
+  const ActualModel = jest.requireActual('hof/model');
+  return class extends ActualModel {
+    constructor(...args) {
+      super(...args);
+      this._request = (...requestArgs) => mockModelRequest(...requestArgs);
+    }
+  };
+});
 
 jest.mock('hof/lib/logger', () => {
-  return jest.fn(() => ({
+  const mockLogger = {
     info: jest.fn(),
     warn: jest.fn(),
     error: jest.fn()
-  }));
+  };
+  return jest.fn(() => mockLogger);
 });
 
 describe('Utilities \'getLabel\'', () => {
+  test('returns the label for a single field value', () => {
+    expect(getLabel('licensee-type', 'first-time-licensee')).toBe('A first time licensee');
+  });
+
+  test('returns comma separated labels for an array of field values', () => {
+    expect(getLabel('application-form-type', ['new-application', 'amend-application']))
+      .toBe('Start a new application, Amend a pending application');
+  });
+
+  test('returns undefined for an empty array of field values', () => {
+    expect(getLabel('application-form-type', [])).toBe(undefined);
+  });
+
   test('returns undefined when an unexpected fieldKey parameter is passed', () => {
     expect(getLabel('cheese', 'very-satisfied')).toBe(undefined);
     expect(getLabel(null, 'very-satisfied')).toBe(undefined);
@@ -46,6 +80,80 @@ describe('Utilities \'formatDate\'', () => {
 
   test('return undefined when the parameter cannot be parsed as a date', () => {
     expect(formatDate('hello')).toBe(undefined);
+  });
+
+  test('returns undefined when no date is passed', () => {
+    expect(formatDate(undefined)).toBe(undefined);
+  });
+});
+
+describe('Utilities \'translateOption\'', () => {
+  test('translates the label key for the field option', () => {
+    const req = { translate: jest.fn(() => 'Yes') };
+
+    expect(translateOption(req, 'registered-charity', 'yes')).toBe('Yes');
+    expect(req.translate).toHaveBeenCalledWith('fields.registered-charity.options.yes.label');
+  });
+});
+
+describe('Utilities \'formatCaseDate\'', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  test('reformats a date to DD/MM/YYYY', () => {
+    expect(formatCaseDate('1987-08-14T12:00:00')).toBe('14/08/1987');
+  });
+
+  test('returns undefined when no date is passed', () => {
+    expect(formatCaseDate(undefined)).toBe(undefined);
+    expect(formatCaseDate('')).toBe(undefined);
+  });
+
+  test('returns undefined and logs a warning when the date cannot be parsed', () => {
+    expect(formatCaseDate('hello')).toBe(undefined);
+    expect(logger.warn).toHaveBeenCalledWith('Warning: Failed to format icasework date', expect.any(RangeError));
+  });
+});
+
+describe('Utilities \'sanitiseFilename\'', () => {
+  test('redacts all but the first and last two characters of the filename', () => {
+    expect(sanitiseFilename('filename.txt')).toBe('fi**REDACTED**me.txt');
+    expect(sanitiseFilename('abcdefghijklmnopqrstuvwxyz.jpg')).toBe('ab**REDACTED**yz.jpg');
+  });
+
+  test('uses only the last extension of a multi-dot filename', () => {
+    expect(sanitiseFilename('my.archive.tar.gz')).toBe('my**REDACTED**ar.gz');
+  });
+
+  test('leaves filenames that are too short or have no extension unchanged', () => {
+    expect(sanitiseFilename('abc.pdf')).toBe('abc.pdf');
+    expect(sanitiseFilename('filename')).toBe('filename');
+  });
+
+  test('returns undefined when no filename is passed', () => {
+    expect(sanitiseFilename(undefined)).toBe(undefined);
+  });
+});
+
+describe('Utilities \'parseOperations\'', () => {
+  const req = { translate: jest.fn(key => key.split('.')[3]) };
+
+  test.each([undefined, null, ''])('returns an empty string when standard options are %p', standardOps => {
+    expect(parseOperations(req, 'ops', standardOps, 'custom')).toBe('');
+  });
+
+  test('translates a single option passed as a string', () => {
+    expect(parseOperations(req, 'ops', 'import')).toBe('import');
+    expect(req.translate).toHaveBeenCalledWith('fields.ops.options.import.label');
+  });
+
+  test('translates and joins multiple options, appending custom text to "other"', () => {
+    expect(parseOperations(req, 'ops', ['import', 'other'], 'Storage')).toBe('import, other: Storage');
+  });
+
+  test('translates "other" without custom text when none is given', () => {
+    expect(parseOperations(req, 'ops', ['other'], '')).toBe('other');
   });
 });
 
@@ -129,6 +237,23 @@ describe('Utilities \'findSatisfiedForkCondition\'', () => {
     forks = [];
     expect(findSatisfiedForkCondition(req, forks)).toBe(undefined);
   });
+
+  test('evaluates function conditions with the request', () => {
+    const condition = jest.fn(r => r.sessionModel.get('test-field') === 'yes');
+    forks = [{ target: '/function', condition }];
+
+    req.sessionModel.set('test-field', 'yes');
+    expect(findSatisfiedForkCondition(req, forks)).toBe(forks[0]);
+    expect(condition).toHaveBeenCalledWith(req);
+
+    req.sessionModel.set('test-field', 'no');
+    expect(findSatisfiedForkCondition(req, forks)).toBe(undefined);
+  });
+
+  test('returns undefined when forks is not an array', () => {
+    expect(findSatisfiedForkCondition(req, undefined)).toBe(undefined);
+    expect(findSatisfiedForkCondition(req, { target: '/test' })).toBe(undefined);
+  });
 });
 
 describe('Utilities \'generateErrorMsg\'', () => {
@@ -170,6 +295,64 @@ describe('Utilities \'generateErrorMsg\'', () => {
     expect(generateErrorMsg(mockError)).toBe(
       ' Some error; '
     );
+  });
+});
+
+describe('clearExpiredApplictions', () => {
+  const requestSpy = mockModelRequest;
+
+  afterEach(() => {
+    requestSpy.mockReset();
+    jest.clearAllMocks();
+  });
+
+  test('sends a delete request for expired rows and logs the result', async () => {
+    requestSpy.mockResolvedValueOnce({});
+    const { protocol, host, port } = config.saveService;
+
+    await clearExpiredApplictions('applications', 'unsubmitted', 'created_at', 28, 'calendar');
+
+    expect(requestSpy).toHaveBeenCalledWith({
+      url: `${protocol}://${host}:${port}/applications/clear/unsubmitted/created_at/older/28/calendar`,
+      method: 'DELETE'
+    });
+    expect(logger.info).toHaveBeenCalledWith(
+      'Cleared unsubmitted applications where created_at is older than 28 calendar days.'
+    );
+  });
+
+  test('logs the error without throwing when the request fails', async () => {
+    const error = new Error('Server error');
+    error.response = { status: 500, data: { error: 'db down' } };
+    requestSpy.mockRejectedValueOnce(error);
+
+    await expect(clearExpiredApplictions('applications', 'all', 'updated_at', 10, 'business')).resolves.toBe(undefined);
+    expect(logger.error).toHaveBeenCalledWith('500 - Server error; Cause: {"error":"db down"}');
+    expect(logger.info).not.toHaveBeenCalled();
+  });
+});
+
+describe('getFieldValuesToFilter', () => {
+  const createReq = value => ({ sessionModel: { get: jest.fn(() => value) } });
+
+  test('returns the selected values for the field, excluding "other"', () => {
+    const req = createReq({
+      aggregatedValues: [
+        { fields: [{ field: 'substance', value: 'Ephedrine' }, { field: 'quantity', value: '10' }] },
+        { fields: [{ field: 'substance', value: 'other' }] },
+        { fields: [{ field: 'substance', value: 'Ergometrine' }] }
+      ]
+    });
+
+    expect(getFieldValuesToFilter(req, 'aggregated-substances', 'substance')).toEqual(['Ephedrine', 'Ergometrine']);
+    expect(req.sessionModel.get).toHaveBeenCalledWith('aggregated-substances');
+  });
+
+  test.each([
+    ['the aggregate field is not set', undefined],
+    ['there are no aggregated values', { aggregatedValues: [] }]
+  ])('returns an empty array when %s', (_, value) => {
+    expect(getFieldValuesToFilter(createReq(value), 'aggregated-substances', 'substance')).toEqual([]);
   });
 });
 
@@ -223,6 +406,19 @@ describe('resetAllSessions', () => {
     resetAllSessions(req);
 
     expect(req.log).toHaveBeenCalledWith('info', "All sessions with prefix 'hof-wizard' have been reset.");
+  });
+
+  it('should log and throw an error if the session key prefix is not configured', () => {
+    const originalPrefix = config.wizardSessionKeyPrefix;
+    config.wizardSessionKeyPrefix = undefined;
+
+    try {
+      expect(() => resetAllSessions(req)).toThrow('Session key prefix is not defined in the configuration.');
+    } finally {
+      config.wizardSessionKeyPrefix = originalPrefix;
+    }
+    expect(req.log).toHaveBeenCalledWith('error', 'Session key prefix is not defined in the configuration.');
+    expect(req.session['hof-wizard-common']).not.toEqual({});
   });
 });
 
