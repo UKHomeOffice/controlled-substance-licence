@@ -59,5 +59,8 @@
     "playwright": "1.65.1",
     "playwright-bdd": "^9.2.1",
     "typescript": "^7.0.2"
+  },
+  "resolutions": {
+    "tar": "^8.0.2"
   }
 }
