@@ -37,7 +37,7 @@ trigger:
   branch:
     <<: *include_default_and_feature_branches
 
-node_image_name: &node_image_name quay.io/ukhomeofficedigital/hof-nodejs:24.22.3_5-alpine@sha256:1bae6ccb2ff61d4fccb5f5d4e32262ba04b5ed594d0f450eab5f58e329e14ebf
+node_image_name: &node_image_name quay.io/ukhomeofficedigital/hof-nodejs:24.23.0_1-alpine@sha256:64faaac7c1a06035f39330835ffce0f20abf222ccb51d66db779f776ee1489db
 
 node_image: &node_image
   pull: if-not-exists
@@ -298,7 +298,7 @@ steps:
     commands:
       - rm -rf allure-results allure-report
       - npm install -g n
-      - n 24.22.3
+      - n 24.23.0
       - hash -r
       - node --version
       - yarn install --frozen-lockfile
@@ -614,7 +614,7 @@ steps:
       - rm -f /root/.dockersock/nightly-playwright-run-output.txt /root/.dockersock/nightly-playwright-report.json /root/.dockersock/nightly-playwright-summary.txt /root/.dockersock/nightly-playwright-summary.json /root/.dockersock/nightly-playwright-exit-code.txt /root/.dockersock/nightly-allure-report-url.txt
       - rm -rf allure-results allure-report
       - npm install -g n
-      - n 24.22.3
+      - n 24.23.0
       - hash -r
       - node --version
       - yarn install --frozen-lockfile
