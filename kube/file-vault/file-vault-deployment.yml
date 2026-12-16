@@ -41,7 +41,6 @@ spec:
     spec:
       containers:
         - name: file-vault
-          # v3.3.0
           image: quay.io/ukhomeofficedigital/file-vault:3.3.0@sha256:c33b1ba7b1eabceb4dcc86bfa033af84811cbbc1627a076ec19845cc8a4aafd6
           imagePullPolicy: Always
           resources:
