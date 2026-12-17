@@ -72,6 +72,8 @@ spec:
             - name: DEBUG
               value: "*"
             {{ end }}
+            - name: FILE_EXTENSION_WHITELIST
+              value: "doc,docx,pdf,rtf,txt,odt,jpeg,jpg,png"
             - name: PORT
               value: "3000"
             - name: CLAMAV_REST_URL
