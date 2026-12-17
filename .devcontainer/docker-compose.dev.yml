@@ -47,7 +47,7 @@ services:
       - DEBUG=*
     ports:
       - "3000:3000"
-    clamav-rest:
+  clamav-rest:
     image: ajilaag/clamav-rest:0.5.3
     networks:
       - csl-shared-network
