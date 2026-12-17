@@ -47,6 +47,18 @@ services:
       - DEBUG=*
     ports:
       - "3000:3000"
+    clamav-rest:
+    image: ajilaag/clamav-rest:0.5.3
+    networks:
+      - csl-shared-network
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 9000"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    ports:
+      - "9000:9000"
   html-pdf-converter:
     image: quay.io/ukhomeofficedigital/html-pdf-converter:3.0.0@sha256:2f13eb3bc9d396f2685e22a66b40613a44dfd9956412fe2752477601bb33772c
     networks:
