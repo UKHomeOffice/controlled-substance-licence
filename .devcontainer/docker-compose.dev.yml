@@ -39,7 +39,7 @@ services:
 
   file-vault:
     env_file: devcontainer.env
-    image: quay.io/ukhomeofficedigital/file-vault:f4cd1ece1caddc3bfbc8f5db761c593fda79ef12
+    image: quay.io/ukhomeofficedigital/file-vault:3.3.0@sha256:c33b1ba7b1eabceb4dcc86bfa033af84811cbbc1627a076ec19845cc8a4aafd6
     networks:
       - csl-shared-network
     hostname: hof-file-vault
@@ -47,6 +47,19 @@ services:
       - DEBUG=*
     ports:
       - "3000:3000"
+      
+  clamav-rest:
+    image: ajilaag/clamav-rest:0.5.3
+    networks:
+      - csl-shared-network
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 9000"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    ports:
+      - "9000:9000"
 
   html-pdf-converter:
     image: quay.io/ukhomeofficedigital/html-pdf-converter:3.0.0@sha256:2f13eb3bc9d396f2685e22a66b40613a44dfd9956412fe2752477601bb33772c
@@ -57,9 +70,9 @@ services:
       - APP_PORT=8082
     ports:
       - "8082:8082"
-
   rds-api:
-    image: quay.io/ukhomeofficedigital/hof-rds-api:3.6.1@sha256:1292336f999e55ff49ed22dc51e155b76e0b39ce872e4172774581fc064268d4
+    platform: linux/amd64
+    image: quay.io/ukhomeofficedigital/hof-rds-api:3.6.2@sha256:34b47475c33280d1f1e806a5e46f2a19aa36edef589ab0c9a3be989284289f44
     networks:
       - csl-shared-network
     hostname: hof-rds-api

@@ -37,7 +37,7 @@ spec:
     spec:
       containers:
         - name: data-service
-          image: quay.io/ukhomeofficedigital/hof-rds-api:3.6.1@sha256:1292336f999e55ff49ed22dc51e155b76e0b39ce872e4172774581fc064268d4
+          image: quay.io/ukhomeofficedigital/hof-rds-api:3.6.2@sha256:34b47475c33280d1f1e806a5e46f2a19aa36edef589ab0c9a3be989284289f44
           imagePullPolicy: Always
           envFrom:
             - configMapRef:
