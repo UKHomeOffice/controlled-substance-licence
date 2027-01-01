@@ -934,10 +934,10 @@
     wrap-ansi "^8.1.0"
     wrap-ansi-cjs "npm:wrap-ansi@^7.0.0"
 
-"@isaacs/nonrecursive-glob-match@^1.1.11":
-  version "1.1.13"
-  resolved "https://registry.yarnpkg.com/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.13.tgz#ad11b1bca9c5c8b7d7e452258bf4be15a8f50f43"
-  integrity sha512-ap2HdFYRGVOtvlEWco4U6rroKG8eFIjVCZPggbCBzctGQ/b/U6AFpfYiQazEkpo7aHxf6e7rJjjuRttbcgCylQ==
+"@isaacs/nonrecursive-glob-match@^1.1.14":
+  version "1.1.15"
+  resolved "https://registry.yarnpkg.com/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.15.tgz#3e7b69a0a80810c81f70c3323bbce4388eed9b1a"
+  integrity sha512-k5L4bTNYePBv0vodIwXOLYyhJRHKI+V0imNgqVNZSAPf7m7Lsrt+4LwmiPAUAkFeNl/d5/V9c59S/IPSreedNg==
 
 "@istanbuljs/load-nyc-config@^1.0.0":
   version "1.1.0"
@@ -2094,19 +2094,19 @@ allure-commandline@^2.46.2:
   resolved "https://registry.yarnpkg.com/allure-commandline/-/allure-commandline-2.46.2.tgz#9a52b814b4d1a74d0ed3b70e372e9574ec7c1d4d"
   integrity sha512-kzC9ZpKihGwRPOZoJNNxoXUouGShDsC+IH646fMLfdLL3cLHJDw4nvjIyces1+7tnIL2noCTz268IA70QNm/7g==
 
-allure-js-commons@3.16.0:
-  version "3.16.0"
-  resolved "https://registry.yarnpkg.com/allure-js-commons/-/allure-js-commons-3.16.0.tgz#627a1ca23958b77c423a9817c30e0295ab3ec012"
-  integrity sha512-lnH+PBoz8CadNrgkQWGnz4h758kLbSg2q/rqtb1tx79BblScKiTXSXji7jr0aJzDg1sMwYM4QKfskba8Q2g7iQ==
+allure-js-commons@3.17.0:
+  version "3.17.0"
+  resolved "https://registry.yarnpkg.com/allure-js-commons/-/allure-js-commons-3.17.0.tgz#1a83c952d2cf198736c3c27de5d22b95db0b0174"
+  integrity sha512-O6YAJeT5EboetBX06awdQrdAy2PgilINwLyHMKTKxZJuYilJBMyjdeN7tO3n9znfqLJwO0nfYTjvwBygOPsOig==
   dependencies:
     md5 "^2.3.0"
 
-allure-playwright@^3.15.0:
-  version "3.16.0"
-  resolved "https://registry.yarnpkg.com/allure-playwright/-/allure-playwright-3.16.0.tgz#4e16cbcc48a81052cd31e45bef95b8dac4d07af6"
-  integrity sha512-a7NOcWdqMTmJhX3HzsQhNca5eZMlYMMlvzA7P96UbJxtFAgvifSq4S8UXQdmMACBSuVXu/0NgemcpG8AjU5KXQ==
+allure-playwright@^3.17.0:
+  version "3.17.0"
+  resolved "https://registry.yarnpkg.com/allure-playwright/-/allure-playwright-3.17.0.tgz#91aa7171e9dfd1b387cc7981fe03198cf9f7564c"
+  integrity sha512-z9LnDWWSzMAXYLNaLxQuXyOsxWtDaGQVRyxeyWGl+bQWwi7i7lokisZXcQem6Byyx8uHRD9kEi8uq2Lme74sPA==
   dependencies:
-    allure-js-commons "3.16.0"
+    allure-js-commons "3.17.0"
 
 ansi-escapes@^4.3.2:
   version "4.3.2"
@@ -5549,12 +5549,12 @@ minimatch@^10.2.2:
   dependencies:
     brace-expansion "^5.0.8"
 
-minimatch@^11.0.23, minimatch@^11.0.3:
-  version "11.0.23"
-  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-11.0.23.tgz#3bb06c1fdfa9314d39e85d6a004c039286c94339"
-  integrity sha512-WHiydKyU5ZyO/Oyu3Cvgzx/P6Gxh8B7Gef9f+AprkOKVyFkCFuxPxvf1zCG1RUiQ1XkKINqazRCtpQSWgAm4Hw==
+minimatch@^11.0.3, minimatch@^11.0.30:
+  version "11.0.30"
+  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-11.0.30.tgz#fc3c690b9071ef321f575a4abf7f2b5e0b3e27e6"
+  integrity sha512-7jF/p7FDA/FuNluiP75H1ZBHTpJLQNAVOv4GLorK2Dua+jONERuMawbEJ3Za5UHmK4RxIe4Nth/44zpMQDD+uw==
   dependencies:
-    "@isaacs/nonrecursive-glob-match" "^1.1.11"
+    "@isaacs/nonrecursive-glob-match" "^1.1.14"
     brace-expansion "^5.1.6"
 
 minimatch@^9.0.4:
